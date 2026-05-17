@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏊 SWIM TIMER — Thailand Standard 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;900&family=Teko:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --deep:#050E1A; --water1:#0A2540; --water2:#0D3B6E;
+  --pool:#0288D1; --splash:#29B6F6; --foam:#B3E5FC;
+  --gold:#FFD600; --silver:#CFD8DC; --bronze:#FF8F00;
+  --green:#00E676; --red:#FF1744; --white:#E3F2FD;
+  --open-c:#4FC3F7; --g1-c:#66BB6A; --g2-c:#FFEE58; --g3-c:#FFA726; --g4-c:#EF5350;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Kanit',sans-serif;background:var(--deep);color:var(--white);min-height:100vh;overflow-x:hidden;}
+.water-bg{position:fixed;inset:0;z-index:0;background:linear-gradient(170deg,#050E1A 0%,#0A2540 45%,#0D3B6E 100%);overflow:hidden;}
+.bubble{position:absolute;border-radius:50%;background:rgba(41,182,246,.07);animation:rise linear infinite;}
+@keyframes rise{from{transform:translateY(110vh) scale(1);opacity:.8;}to{transform:translateY(-10vh) scale(1.5);opacity:0;}}
+.app{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:18px 14px 60px;}
+.header{text-align:center;padding:22px 0 18px;animation:fadeDown .55s ease;}
+.header .logo{font-size:2.8rem;filter:drop-shadow(0 0 18px rgba(41,182,246,.8));display:block;margin-bottom:4px;animation:bob 3s ease-in-out infinite;}
+.header h1{font-family:'Teko',sans-serif;font-size:2.4rem;font-weight:700;letter-spacing:2px;text-shadow:0 0 28px rgba(41,182,246,.5);}
+.header h1 span{color:var(--gold);}
+.header p{font-size:.82rem;color:var(--foam);opacity:.6;margin-top:3px;}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.05);border-radius:14px;padding:4px;margin-bottom:18px;}
+.tab{flex:1;padding:9px 4px;border:none;border-radius:10px;font-family:'Kanit',sans-serif;font-weight:600;font-size:.82rem;cursor:pointer;transition:all .2s;color:rgba(255,255,255,.45);background:transparent;}
+.tab.active{background:linear-gradient(135deg,var(--pool),var(--splash));color:#fff;box-shadow:0 4px 14px rgba(2,136,209,.45);}
+.panel{display:none;}
+.panel.active{display:block;animation:fadeUp .3s ease;}
+.glass{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);border-radius:18px;backdrop-filter:blur(10px);padding:18px;margin-bottom:14px;}
+.glass-title{font-family:'Teko',sans-serif;font-size:1.2rem;letter-spacing:1px;color:var(--foam);margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.row2{display:flex;gap:10px;}
+.row2 .field{flex:1;}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:.78rem;font-weight:600;color:var(--foam);margin-bottom:5px;letter-spacing:.4px;opacity:.8;}
+.field input,.field select{width:100%;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.13);border-radius:11px;padding:11px 13px;font-family:'Kanit',sans-serif;font-size:.95rem;color:#fff;outline:none;transition:all .2s;-webkit-appearance:none;}
+.field input:focus,.field select:focus{border-color:var(--splash);background:rgba(41,182,246,.1);}
+.field input::placeholder{color:rgba(255,255,255,.28);}
+.field select option{background:#0D3B6E;}
+.gender-row{display:flex;gap:8px;}
+.gender-btn{flex:1;padding:10px;border:2px solid rgba(255,255,255,.12);border-radius:11px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.5);font-family:'Kanit',sans-serif;font-weight:600;font-size:.9rem;cursor:pointer;transition:all .15s;text-align:center;}
+.gender-btn.sel-m{border-color:#29B6F6;background:rgba(41,182,246,.15);color:#fff;}
+.gender-btn.sel-f{border-color:#F48FB1;background:rgba(244,143,177,.15);color:#fff;}
+.sw-display{font-family:'Teko',sans-serif;font-size:4.2rem;font-weight:700;letter-spacing:2px;color:var(--gold);text-align:center;text-shadow:0 0 24px rgba(255,214,0,.45);line-height:1;}
+.sw-display.running{animation:pulse 1s ease-in-out infinite;}
+.sw-btns{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;}
+.sw-btn{padding:11px 22px;border:none;border-radius:12px;font-family:'Kanit',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;transition:all .15s;}
+.sw-btn.start{background:var(--green);color:#003300;}
+.sw-btn.stop{background:var(--red);color:#fff;}
+.sw-btn.reset{background:rgba(255,255,255,.1);color:var(--white);border:1px solid rgba(255,255,255,.2);}
+.sw-btn.use{background:var(--gold);color:#000;display:none;}
+.sw-btn.use.show{display:block;animation:popIn .3s ease;}
+.sw-btn:hover{transform:scale(1.04);}
+.time-input-row{display:flex;align-items:center;gap:5px;}
+.time-seg{flex:1;text-align:center;}
+.time-seg label{display:block;font-size:.68rem;color:rgba(255,255,255,.38);margin-bottom:3px;}
+.time-seg input{text-align:center;font-family:'Teko',sans-serif;font-size:1.9rem;font-weight:600;padding:7px 3px;}
+.time-sep{font-family:'Teko',sans-serif;font-size:1.9rem;color:var(--splash);padding-bottom:16px;flex-shrink:0;}
+.std-compare{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px;margin-top:12px;display:none;}
+.std-compare.show{display:block;animation:fadeUp .3s ease;}
+.std-title{font-size:.8rem;color:var(--foam);opacity:.7;margin-bottom:10px;font-weight:600;letter-spacing:.4px;}
+.grade-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.grade-label{width:56px;font-family:'Teko',sans-serif;font-size:1rem;font-weight:600;flex-shrink:0;}
+.grade-bar-wrap{flex:1;background:rgba(255,255,255,.07);border-radius:6px;height:8px;overflow:hidden;}
+.grade-bar{height:100%;border-radius:6px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+.grade-time{width:68px;text-align:right;font-family:'Teko',sans-serif;font-size:.95rem;color:rgba(255,255,255,.6);flex-shrink:0;}
+.grade-diff{width:72px;text-align:right;font-size:.75rem;flex-shrink:0;font-weight:600;}
+.submit-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),#FFAB00);color:#1A0000;border:none;border-radius:14px;font-family:'Kanit',sans-serif;font-weight:700;font-size:1.1rem;cursor:pointer;box-shadow:0 6px 20px rgba(255,214,0,.3);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px;}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,214,0,.45);}
+
+/* Share section */
+.share-section{background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.2);border-radius:18px;padding:16px;margin-bottom:14px;}
+.share-title{font-family:‘Teko’,sans-serif;font-size:1.2rem;color:var(–green);margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.share-code-box{background:rgba(0,0,0,.3);border:1px solid rgba(0,230,118,.2);border-radius:11px;padding:12px;font-family:monospace;font-size:.75rem;color:rgba(255,255,255,.6);word-break:break-all;max-height:80px;overflow:hidden;position:relative;cursor:pointer;transition:all .15s;}
+.share-code-box:hover{border-color:var(–green);color:var(–white);}
+.share-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.share-btn{flex:1;min-width:100px;padding:10px 12px;border:none;border-radius:11px;font-family:‘Kanit’,sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px;}
+.share-btn.copy{background:rgba(0,230,118,.15);color:var(–green);border:1px solid rgba(0,230,118,.3);}
+.share-btn.copy:hover{background:rgba(0,230,118,.25);}
+.share-btn.import{background:rgba(41,182,246,.15);color:var(–splash);border:1px solid rgba(41,182,246,.3);}
+.share-btn.import:hover{background:rgba(41,182,246,.25);}
+.share-btn.clear{background:rgba(255,23,68,.12);color:var(–red);border:1px solid rgba(255,23,68,.25);}
+.share-btn.clear:hover{background:rgba(255,23,68,.22);}
+.import-area{margin-top:10px;display:none;}
+.import-area textarea{width:100%;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.13);border-radius:11px;padding:10px;font-family:monospace;font-size:.78rem;color:#fff;resize:vertical;min-height:80px;outline:none;}
+.import-area textarea:focus{border-color:var(–splash);}
+.import-go{width:100%;margin-top:8px;padding:10px;background:linear-gradient(135deg,var(–pool),var(–splash));border:none;border-radius:10px;color:#fff;font-family:‘Kanit’,sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;}
+
+/* Records */
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.filter-btn{padding:6px 12px;border:1.5px solid rgba(255,255,255,.13);border-radius:18px;background:transparent;color:rgba(255,255,255,.55);font-family:‘Kanit’,sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .15s;}
+.filter-btn.active{background:var(–pool);border-color:var(–splash);color:#fff;}
+.search-box{margin-bottom:12px;}
+.search-box input{width:100%;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.11);border-radius:11px;padding:10px 13px;font-family:‘Kanit’,sans-serif;font-size:.9rem;color:#fff;outline:none;}
+.search-box input:focus{border-color:var(–splash);}
+.search-box input::placeholder{color:rgba(255,255,255,.28);}
+.rec-card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px 14px;margin-bottom:9px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s;animation:slideIn .3s ease;}
+.rec-card:hover{background:rgba(41,182,246,.1);border-color:rgba(41,182,246,.3);transform:translateX(4px);}
+.rec-rank{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:‘Teko’,sans-serif;font-size:1rem;font-weight:700;flex-shrink:0;}
+.rank-1{background:var(–gold);color:#000;box-shadow:0 0 10px rgba(255,214,0,.4);}
+.rank-2{background:var(–silver);color:#000;}
+.rank-3{background:var(–bronze);color:#fff;}
+.rank-x{background:rgba(255,255,255,.1);color:rgba(255,255,255,.5);}
+.rec-info{flex:1;min-width:0;}
+.rec-name{font-weight:700;font-size:.93rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rec-meta{font-size:.72rem;color:rgba(255,255,255,.42);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px;}
+.rec-meta span{background:rgba(255,255,255,.07);border-radius:5px;padding:1px 6px;}
+.rec-right{text-align:right;flex-shrink:0;}
+.rec-time{font-family:‘Teko’,sans-serif;font-size:1.6rem;color:var(–gold);line-height:1;}
+.rec-grade{font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 7px;margin-top:3px;display:inline-block;}
+.rec-del{background:none;border:none;color:rgba(255,255,255,.2);font-size:1rem;cursor:pointer;padding:4px;border-radius:5px;transition:all .15s;}
+.rec-del:hover{color:var(–red);background:rgba(255,23,68,.12);}
+.pb-badge{background:var(–gold);color:#000;border-radius:5px;padding:1px 5px;font-size:.68rem;font-weight:700;margin-left:3px;}
+.no-data{text-align:center;padding:36px 0;color:rgba(255,255,255,.28);font-size:.9rem;}
+.no-data .icon{font-size:3rem;display:block;margin-bottom:8px;opacity:.35;}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;}
+.stat-box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:13px;text-align:center;}
+.stat-box .sv{font-family:‘Teko’,sans-serif;font-size:1.9rem;color:var(–gold);line-height:1;}
+.stat-box .sl{font-size:.74rem;color:rgba(255,255,255,.4);margin-top:2px;}
+.std-table-wrap{overflow-x:auto;margin-bottom:14px;}
+.std-table{width:100%;border-collapse:collapse;font-size:.78rem;}
+.std-table th{background:rgba(41,182,246,.15);padding:7px 8px;text-align:center;font-family:‘Teko’,sans-serif;font-size:.9rem;letter-spacing:.5px;border-bottom:1px solid rgba(255,255,255,.1);color:var(–foam);}
+.std-table td{padding:6px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.05);font-family:‘Teko’,sans-serif;font-size:.9rem;color:rgba(255,255,255,.7);}
+.std-table tr:hover td{background:rgba(255,255,255,.04);}
+.std-table .event-col{text-align:left;font-weight:700;color:var(–splash);font-size:.82rem;}
+.grade-open{color:var(–open-c)}.grade-g1{color:var(–g1-c)}.grade-g2{color:var(–g2-c)}.grade-g3{color:var(–g3-c)}.grade-g4{color:var(–g4-c)}
+.modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(5px);}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:linear-gradient(150deg,#0A2540,#06111F);border:1px solid rgba(41,182,246,.3);border-radius:22px;padding:26px 22px;width:100%;max-width:400px;animation:popIn .3s ease;}
+.modal-header{text-align:center;margin-bottom:16px;}
+.modal-header .mi{font-size:2.6rem;display:block;margin-bottom:4px;}
+.modal-header .mn{font-family:‘Kanit’,sans-serif;font-weight:700;font-size:1.2rem;}
+.modal-header .mt{font-family:‘Teko’,sans-serif;font-size:3.2rem;color:var(–gold);line-height:1;text-shadow:0 0 18px rgba(255,214,0,.4);}
+.modal-tags{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:16px;}
+.modal-tags .tag{background:rgba(255,255,255,.1);border-radius:9px;padding:5px 11px;font-size:.82rem;}
+.close-btn{width:100%;padding:11px;background:rgba(255,255,255,.1);border:none;border-radius:11px;color:#fff;font-family:‘Kanit’,sans-serif;font-weight:600;font-size:.9rem;cursor:pointer;transition:background .15s;}
+.close-btn:hover{background:rgba(255,255,255,.18);}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:rgba(2,136,209,.95);color:#fff;border-radius:14px;padding:11px 22px;font-family:‘Kanit’,sans-serif;font-weight:600;font-size:.9rem;z-index:200;transition:transform .3s;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.3);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+/* Loading */
+.loading-screen{position:fixed;inset:0;z-index:300;background:var(–deep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+.loading-screen .ls-icon{font-size:3.5rem;animation:bob 1s ease-in-out infinite;}
+.loading-screen .ls-text{font-family:‘Teko’,sans-serif;font-size:1.6rem;color:var(–splash);}
+.loading-screen .ls-bar-wrap{width:180px;height:4px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;}
+.loading-screen .ls-bar{height:100%;background:linear-gradient(90deg,var(–pool),var(–splash));border-radius:4px;animation:ldbar 1.2s ease-in-out infinite;}
+@keyframes ldbar{0%{width:0%;margin-left:0}60%{width:100%;margin-left:0}100%{width:0%;margin-left:100%}}
+@keyframes fadeDown{from{transform:translateY(-18px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fadeUp{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes popIn{0%{transform:scale(.75);opacity:0}80%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@keyframes slideIn{from{transform:translateX(-14px);opacity:0}to{transform:translateX(0);opacity:1}}
+</style>
+
+</head>
+<body>
+
+<div class="loading-screen" id="loadingScreen">
+  <span class="ls-icon">🏊</span>
+  <div class="ls-text">กำลังโหลดข้อมูล...</div>
+  <div class="ls-bar-wrap"><div class="ls-bar"></div></div>
+</div>
+
+<div class="water-bg" id="waterBg"></div>
+<div class="app" id="mainApp" style="display:none;">
+
+  <div class="header">
+    <span class="logo">🏊</span>
+    <h1>SWIM <span>TIMER</span></h1>
+    <p>Thailand Age Group Standard 2026</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('add')">➕ บันทึก</button>
+    <button class="tab" onclick="switchTab('records')">📋 ผล</button>
+    <button class="tab" onclick="switchTab('best')">🏆 สถิติ</button>
+    <button class="tab" onclick="switchTab('share')">🔗 แชร์</button>
+    <button class="tab" onclick="switchTab('std')">📊 เกณฑ์</button>
+  </div>
+
+  <!-- ══ ADD ══ -->
+
+  <div class="panel active" id="panel-add">
+    <div class="glass">
+      <div class="glass-title">👤 ข้อมูลนักว่าย</div>
+      <div class="field"><label>ชื่อนักว่ายน้ำ</label><input type="text" id="swimmerName" placeholder="กรอกชื่อ..." maxlength="30"></div>
+      <div class="row2">
+        <div class="field"><label>เพศ</label>
+          <div class="gender-row">
+            <div class="gender-btn sel-m" id="gMale" onclick="setGender('M')">♂ ชาย</div>
+            <div class="gender-btn" id="gFemale" onclick="setGender('F')">♀ หญิง</div>
+          </div>
+        </div>
+        <div class="field"><label>อายุ (ปี)</label>
+          <input type="number" id="swimmerAge" min="5" max="99" placeholder="เช่น 12" oninput="onAgeInput()">
+          <div id="ageGroupPill" style="margin-top:6px;display:none;"><span id="ageGroupLabel" style="display:inline-flex;align-items:center;gap:5px;border-radius:9px;padding:4px 11px;font-size:.8rem;font-weight:700;"></span></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>ระยะทาง</label>
+          <select id="distance" onchange="updateCompare()">
+            <option value="50">50 ม.</option><option value="100">100 ม.</option>
+            <option value="200">200 ม.</option><option value="400">400 ม.</option>
+            <option value="800">800 ม.</option><option value="1500">1500 ม.</option>
+          </select>
+        </div>
+        <div class="field"><label>ท่าว่ายน้ำ</label>
+          <select id="strokeSel" onchange="updateCompare()">
+            <option value="FR">ฟรีสไตล์</option><option value="BA">กรรเชียง</option>
+            <option value="BR">กบ</option><option value="FLY">ผีเสื้อ</option><option value="IM">ผสม (IM)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>วันที่แข่ง</label><input type="date" id="raceDate"></div>
+      <div class="field"><label>ชื่อรายการแข่ง (ไม่บังคับ)</label><input type="text" id="raceName" placeholder="เช่น รายการโรงเรียน..." maxlength="50"></div>
+    </div>
+
+```
+<div class="glass">
+  <div class="glass-title">⏱️ จับเวลา</div>
+  <div class="sw-display" id="swDisplay">00:00.00</div>
+  <div class="sw-btns">
+    <button class="sw-btn start" id="swStart" onclick="swAction()">▶ เริ่ม</button>
+    <button class="sw-btn reset" onclick="swReset()">↺ รีเซต</button>
+    <button class="sw-btn use" id="swUse" onclick="useSwTime()">✓ ใช้เวลานี้</button>
+  </div>
+</div>
+
+<div class="glass">
+  <div class="glass-title">✏️ กรอกเวลาเอง</div>
+  <div class="time-input-row">
+    <div class="time-seg"><label>นาที</label><input type="number" id="tMin" min="0" max="59" value="0" oninput="clampF(this,0,59);updateCompare()"></div>
+    <div class="time-sep">:</div>
+    <div class="time-seg"><label>วินาที</label><input type="number" id="tSec" min="0" max="59" value="0" oninput="clampF(this,0,59);updateCompare()"></div>
+    <div class="time-sep">.</div>
+    <div class="time-seg"><label>1/100</label><input type="number" id="tMs" min="0" max="99" value="0" oninput="clampF(this,0,99);updateCompare()"></div>
+  </div>
+  <div class="std-compare" id="stdCompare">
+    <div class="std-title">⚖️ เทียบกับ Thailand Age Group Standard 2026</div>
+    <div id="gradeRows"></div>
+  </div>
+</div>
+<button class="submit-btn" onclick="saveRecord()">🏅 บันทึกผลการแข่ง</button>
+```
+
+  </div>
+
+  <!-- ══ RECORDS ══ -->
+
+  <div class="panel" id="panel-records">
+    <div class="search-box"><input type="text" id="searchInput" placeholder="🔍 ค้นหาชื่อ / รายการ..." oninput="renderRecords()"></div>
+    <div class="filter-row">
+      <button class="filter-btn active" data-f="all" onclick="setFilter(this)">ทั้งหมด</button>
+      <button class="filter-btn" data-f="FR" onclick="setFilter(this)">🌊 ฟรี</button>
+      <button class="filter-btn" data-f="BA" onclick="setFilter(this)">🔄 กรรเชียง</button>
+      <button class="filter-btn" data-f="BR" onclick="setFilter(this)">🐸 กบ</button>
+      <button class="filter-btn" data-f="FLY" onclick="setFilter(this)">🦋 ผีเสื้อ</button>
+      <button class="filter-btn" data-f="IM" onclick="setFilter(this)">🔀 IM</button>
+    </div>
+    <div id="recordsList"></div>
+  </div>
+
+  <!-- ══ BEST ══ -->
+
+  <div class="panel" id="panel-best">
+    <div class="stats-grid" id="statsGrid"></div>
+    <div id="bestList"></div>
+  </div>
+
+  <!-- ══ SHARE ══ -->
+
+  <div class="panel" id="panel-share">
+    <!-- Export -->
+    <div class="share-section">
+      <div class="share-title">📤 ส่งข้อมูลให้คนอื่น</div>
+      <p style="font-size:.82rem;color:rgba(255,255,255,.5);margin-bottom:10px;">คัดลอกโค้ดด้านล่างแล้วส่งให้เพื่อน/โค้ช เพื่อนำข้อมูลเข้าในแอปของพวกเขา</p>
+      <div class="share-code-box" id="exportCode" onclick="copyCode()">(กำลังสร้างโค้ด...)</div>
+      <div class="share-btns">
+        <button class="share-btn copy" onclick="copyCode()">📋 คัดลอกโค้ด</button>
+        <button class="share-btn copy" onclick="shareCode()" style="background:rgba(41,182,246,.15);color:var(--splash);border-color:rgba(41,182,246,.3);">🔗 แชร์ลิงก์</button>
+      </div>
+    </div>
+
+```
+<!-- Import -->
+<div class="glass">
+  <div class="glass-title">📥 รับข้อมูลจากคนอื่น</div>
+  <p style="font-size:.82rem;color:rgba(255,255,255,.5);margin-bottom:10px;">วางโค้ดที่ได้รับมาในช่องด้านล่าง แล้วกดนำเข้า</p>
+  <textarea id="importText" placeholder="วางโค้ดที่ได้รับมาตรงนี้..." style="width:100%;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.13);border-radius:11px;padding:10px;font-family:monospace;font-size:.78rem;color:#fff;resize:vertical;min-height:100px;outline:none;" oninput="previewImport()"></textarea>
+  <div id="importPreview" style="margin-top:8px;display:none;"></div>
+  <button class="import-go" onclick="doImport()">📥 นำเข้าข้อมูล</button>
+</div>
+
+<!-- Manage -->
+<div class="glass">
+  <div class="glass-title">⚙️ จัดการข้อมูล</div>
+  <div class="share-btns">
+    <button class="share-btn clear" onclick="clearAll()">🗑️ ลบทั้งหมด</button>
+    <button class="share-btn import" onclick="exportJSON()">💾 บันทึก JSON</button>
+  </div>
+  <p style="font-size:.75rem;color:rgba(255,255,255,.3);margin-top:10px;">ข้อมูลถูกเก็บใน persistent storage ของแอปนี้</p>
+</div>
+```
+
+  </div>
+
+  <!-- ══ STANDARD ══ -->
+
+  <div class="panel" id="panel-std">
+    <div class="glass" style="margin-bottom:12px;">
+      <div class="glass-title">📘 คำอธิบายเกณฑ์</div>
+      <div style="font-size:.82rem;color:rgba(255,255,255,.6);line-height:1.7;">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;"><span style="width:12px;height:12px;border-radius:3px;background:var(--open-c);display:inline-block;"></span> <b>Open</b> — 19 ปีขึ้นไป</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;"><span style="width:12px;height:12px;border-radius:3px;background:var(--g1-c);display:inline-block;"></span> <b>G1</b> — 16–18 ปี</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;"><span style="width:12px;height:12px;border-radius:3px;background:var(--g2-c);display:inline-block;"></span> <b>G2</b> — 14–15 ปี</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;"><span style="width:12px;height:12px;border-radius:3px;background:var(--g3-c);display:inline-block;"></span> <b>G3</b> — 12–13 ปี</div>
+        <div style="display:flex;gap:8px;align-items:center;"><span style="width:12px;height:12px;border-radius:3px;background:var(--g4-c);display:inline-block;"></span> <b>G4</b> — 10–11 ปี</div>
+      </div>
+    </div>
+    <div class="filter-row" id="stdGenderFilter">
+      <button class="filter-btn active" data-g="M" onclick="setStdGender(this)">♂ ชาย</button>
+      <button class="filter-btn" data-g="F" onclick="setStdGender(this)">♀ หญิง</button>
+    </div>
+    <div class="glass">
+      <div class="std-table-wrap">
+        <table class="std-table">
+          <thead><tr>
+            <th style="text-align:left;">Event</th>
+            <th class="grade-open">Open</th><th class="grade-g1">G1</th>
+            <th class="grade-g2">G2</th><th class="grade-g3">G3</th><th class="grade-g4">G4</th>
+          </tr></thead>
+          <tbody id="stdTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeMOuter(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="mi" id="mIcon"></span>
+      <div class="mn" id="mName"></div>
+      <div class="mt" id="mTime"></div>
+    </div>
+    <div class="modal-tags" id="mTags"></div>
+    <div id="mGradeSection"></div>
+    <button class="close-btn" onclick="closeModal()">ปิด</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── BUBBLES ─────────────────────────────────────────────────────
+(()=>{
+  const bg=document.getElementById('waterBg');
+  for(let i=0;i<20;i++){
+    const b=document.createElement('div');b.className='bubble';
+    const s=3+Math.random()*12;
+    b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${7+Math.random()*14}s;animation-delay:${Math.random()*12}s;`;
+    bg.appendChild(b);
+  }
+})();
+
+// ─── STANDARDS ───────────────────────────────────────────────────
+function t(s){
+  const p=s.split(':');
+  if(p.length===2){const[ms,cs]=p[1].split('.');return(+p[0]*60+parseInt(ms))*1000+(parseInt(cs||0)*10);}
+  if(p.length===3){const[ms2,cs2]=p[2].split('.');return(+p[0]*3600+ +p[1]*60+parseInt(ms2))*1000+(parseInt(cs2||0)*10);}
+  return 0;
+}
+const STD={
+  FR_50_M:[t('00:26.16'),t('00:26.30'),t('00:27.59'),t('00:28.42'),t('00:30.88')],
+  FR_100_M:[t('00:57.21'),t('00:57.74'),t('00:59.63'),t('01:02.08'),t('01:07.14')],
+  FR_200_M:[t('02:05.68'),t('02:07.04'),t('02:08.66'),t('02:17.00'),t('02:29.48')],
+  FR_400_M:[t('04:28.65'),t('04:31.22'),t('04:33.46'),t('04:46.87'),t('05:08.25')],
+  FR_800_M:[t('09:19.39'),t('09:25.51'),t('09:44.66'),t('10:02.83'),t('10:42.53')],
+  FR_1500_M:[t('17:42.73'),t('17:53.57'),t('18:10.29'),t('18:59.39'),t('20:20.91')],
+  BA_50_M:[t('00:29.64'),t('00:29.74'),t('00:30.69'),t('00:32.56'),t('00:35.76')],
+  BA_100_M:[t('01:04.09'),t('01:04.09'),t('01:07.28'),t('01:09.72'),t('01:19.35')],
+  BA_200_M:[t('02:19.48'),t('02:19.48'),t('02:26.31'),t('02:32.60'),null],
+  BR_50_M:[t('00:32.71'),t('00:32.84'),t('00:34.03'),t('00:34.95'),t('00:39.02')],
+  BR_100_M:[t('01:11.31'),t('01:12.77'),t('01:11.76'),t('01:17.02'),t('01:24.62')],
+  BR_200_M:[t('02:32.46'),t('02:33.43'),t('02:37.91'),t('02:48.96'),null],
+  FLY_50_M:[t('00:28.04'),t('00:28.26'),t('00:28.95'),t('00:30.21'),t('00:33.11')],
+  FLY_100_M:[t('01:00.93'),t('01:01.55'),t('01:01.47'),t('01:05.91'),t('01:14.66')],
+  FLY_200_M:[t('02:16.77'),t('02:18.53'),t('02:16.76'),t('02:29.36'),null],
+  IM_200_M:[t('02:20.23'),t('02:22.78'),t('02:20.23'),t('02:33.33'),t('02:49.26')],
+  IM_400_M:[t('04:59.03'),t('04:59.03'),t('05:13.34'),t('05:31.95'),null],
+  FR_50_F:[t('00:28.76'),t('00:29.59'),t('00:29.74'),t('00:30.34'),t('00:31.95')],
+  FR_100_F:[t('01:04.34'),t('01:05.57'),t('01:05.24'),t('01:05.99'),t('01:10.29')],
+  FR_200_F:[t('02:18.62'),t('02:19.85'),t('02:22.35'),t('02:26.37'),t('02:31.22')],
+  FR_400_F:[t('04:48.91'),t('04:48.91'),t('04:58.00'),t('05:03.90'),t('05:19.50')],
+  FR_800_F:[t('10:01.45'),t('10:01.45'),t('10:09.76'),t('10:24.88'),t('10:55.97')],
+  FR_1500_F:[t('19:30.83'),t('19:41.79'),t('19:37.66'),t('20:07.56'),t('21:03.52')],
+  BA_50_F:[t('00:33.27'),t('00:34.07'),t('00:34.53'),t('00:35.02'),t('00:36.20')],
+  BA_100_F:[t('01:12.23'),t('01:12.23'),t('01:13.19'),t('01:15.07'),t('01:17.05')],
+  BA_200_F:[t('02:35.85'),t('02:35.85'),t('02:39.30'),t('02:41.38'),null],
+  BR_50_F:[t('00:35.90'),t('00:37.19'),t('00:37.54'),t('00:39.07'),t('00:40.79')],
+  BR_100_F:[t('01:21.14'),t('01:21.14'),t('01:22.52'),t('01:23.16'),t('01:27.97')],
+  BR_200_F:[t('02:52.02'),t('02:55.43'),t('02:56.30'),t('02:53.82'),null],
+  FLY_50_F:[t('00:30.47'),t('00:31.60'),t('00:31.92'),t('00:32.60'),t('00:34.15')],
+  FLY_100_F:[t('01:08.61'),t('01:09.31'),t('01:11.28'),t('01:12.94'),t('01:16.41')],
+  FLY_200_F:[t('02:29.15'),t('02:30.28'),t('02:34.84'),t('02:38.92'),null],
+  IM_200_F:[t('02:35.01'),t('02:35.01'),t('02:38.44'),t('02:41.56'),t('02:52.34')],
+  IM_400_F:[t('05:26.65'),t('05:26.65'),t('05:31.69'),t('05:39.18'),null],
+};
+const GRADE_NAMES=['Open','G1','G2','G3','G4'];
+const GRADE_AGES=['19+ ปี','16–18 ปี','14–15 ปี','12–13 ปี','10–11 ปี'];
+const GRADE_COLORS=['var(--open-c)','var(--g1-c)','var(--g2-c)','var(--g3-c)','var(--g4-c)'];
+const STROKE_LABEL={FR:'ฟรีสไตล์',BA:'กรรเชียง',BR:'กบ',FLY:'ผีเสื้อ',IM:'ผสม'};
+const STROKE_EMO={FR:'🌊',BA:'🔄',BR:'🐸',FLY:'🦋',IM:'🔀'};
+
+function ageToGroupIdx(age){
+  if(!age||age<=0) return null;
+  if(age>=19) return 0; if(age>=16) return 1; if(age>=14) return 2;
+  if(age>=12) return 3; if(age>=10) return 4; return null;
+}
+function ageGroupName(age){const idx=ageToGroupIdx(age);return idx!==null?GRADE_NAMES[idx]:null;}
+
+// ─── STATE ────────────────────────────────────────────────────────
+let records=[];
+let currentFilter='all',currentGender='M',stdGenderFilter='M';
+let swInterval=null,swRunning=false,swMs=0;
+
+// ─── PERSISTENT STORAGE ───────────────────────────────────────────
+const STORAGE_KEY='swimRecordsV3_shared';
+
+async function loadFromStorage(){
+  try{
+    const res=await window.storage.get(STORAGE_KEY);
+    if(res&&res.value){records=JSON.parse(res.value);}
+  }catch(e){records=[];}
+}
+
+async function saveToStorage(){
+  try{
+    await window.storage.set(STORAGE_KEY,JSON.stringify(records));
+  }catch(e){console.error('Save failed',e);}
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────
+document.getElementById('raceDate').value=new Date().toISOString().split('T')[0];
+
+async function init(){
+  await loadFromStorage();
+  // Check URL for shared data
+  const hash=window.location.hash;
+  if(hash&&hash.startsWith('#data=')){
+    try{
+      const decoded=JSON.parse(atob(decodeURIComponent(hash.slice(6))));
+      if(Array.isArray(decoded)&&decoded.length>0){
+        switchTab('share');
+        document.getElementById('importText').value=JSON.stringify(decoded,null,2);
+        previewImport();
+        showToast('📥 พบข้อมูลในลิงก์ — กดนำเข้าเพื่อบันทึก');
+      }
+    }catch(e){}
+  }
+  document.getElementById('loadingScreen').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  renderRecords();
+  renderStdTable();
+  refreshExportCode();
+}
+init();
+
+// ─── TABS ─────────────────────────────────────────────────────────
+function switchTab(n){
+  document.querySelectorAll('.tab').forEach((tb,i)=>tb.classList.toggle('active',['add','records','best','share','std'][i]===n));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+n).classList.add('active');
+  if(n==='records') renderRecords();
+  if(n==='best') renderBest();
+  if(n==='share') refreshExportCode();
+  if(n==='std') renderStdTable();
+}
+
+// ─── GENDER ───────────────────────────────────────────────────────
+function setGender(g){
+  currentGender=g;
+  document.getElementById('gMale').className='gender-btn'+(g==='M'?' sel-m':'');
+  document.getElementById('gFemale').className='gender-btn'+(g==='F'?' sel-f':'');
+  updateCompare();
+}
+
+// ─── STOPWATCH ────────────────────────────────────────────────────
+function fmtSw(ms){const min=Math.floor(ms/60000),sec=Math.floor((ms%60000)/1000),cs=Math.floor((ms%1000)/10);return`${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${String(cs).padStart(2,'0')}`;}
+function swAction(){
+  if(!swRunning){
+    swRunning=true;const s=Date.now()-swMs;
+    swInterval=setInterval(()=>{swMs=Date.now()-s;document.getElementById('swDisplay').textContent=fmtSw(swMs);},33);
+    document.getElementById('swStart').textContent='⏹ หยุด';document.getElementById('swStart').className='sw-btn stop';
+    document.getElementById('swDisplay').classList.add('running');document.getElementById('swUse').classList.remove('show');
+  }else{
+    clearInterval(swInterval);swRunning=false;
+    document.getElementById('swStart').textContent='▶ ต่อ';document.getElementById('swStart').className='sw-btn start';
+    document.getElementById('swDisplay').classList.remove('running');
+    if(swMs>0) document.getElementById('swUse').classList.add('show');
+  }
+}
+function swReset(){
+  clearInterval(swInterval);swRunning=false;swMs=0;
+  document.getElementById('swDisplay').textContent='00:00.00';
+  document.getElementById('swDisplay').classList.remove('running');
+  document.getElementById('swStart').textContent='▶ เริ่ม';document.getElementById('swStart').className='sw-btn start';
+  document.getElementById('swUse').classList.remove('show');
+}
+function useSwTime(){
+  document.getElementById('tMin').value=Math.floor(swMs/60000);
+  document.getElementById('tSec').value=Math.floor((swMs%60000)/1000);
+  document.getElementById('tMs').value=Math.floor((swMs%1000)/10);
+  updateCompare();showToast('✅ นำเวลามาใส่แล้ว!');
+}
+
+// ─── TIME UTILS ───────────────────────────────────────────────────
+function clampF(el,mn,mx){let v=parseInt(el.value)||0;if(v<mn)v=mn;if(v>mx)v=mx;el.value=v;}
+function getInputMs(){
+  const min=parseInt(document.getElementById('tMin').value)||0,sec=parseInt(document.getElementById('tSec').value)||0,cs=parseInt(document.getElementById('tMs').value)||0;
+  return min*60000+sec*1000+cs*10;
+}
+function fmtMs(ms){if(!ms&&ms!==0)return'--';const min=Math.floor(ms/60000),sec=Math.floor((ms%60000)/1000),cs=Math.floor((ms%1000)/10);return`${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${String(cs).padStart(2,'0')}`;}
+function fmtDiff(diff){const abs=Math.abs(diff),sec=Math.floor(abs/1000),cs=Math.floor((abs%1000)/10);return`${diff>0?'+':'-'}${sec}.${String(cs).padStart(2,'0')}s`;}
+function fmtDate(d){if(!d)return'';const p=d.split('-');return`${p[2]}/${p[1]}/${+p[0]+543}`;}
+
+function getStandard(stroke,dist,gender){return STD[`${stroke}_${dist}_${gender}`]||null;}
+function getGrade(myMs,std){if(!std)return null;for(let i=0;i<std.length;i++){if(std[i]!==null&&myMs<=std[i])return i;}return null;}
+
+// ─── AGE PILL ────────────────────────────────────────────────────
+function onAgeInput(){
+  const age=parseInt(document.getElementById('swimmerAge').value)||0;
+  const idx=ageToGroupIdx(age);
+  const pill=document.getElementById('ageGroupPill'),label=document.getElementById('ageGroupLabel');
+  if(idx!==null){
+    pill.style.display='block';
+    label.style.background=GRADE_COLORS[idx];
+    label.style.color=(idx===0||idx===1||idx===4)?'#fff':'#000';
+    label.textContent=`🏅 ${GRADE_NAMES[idx]}  •  ${GRADE_AGES[idx]}`;
+  }else{
+    pill.style.display=age>0?'block':'none';
+    if(age>0){label.style.background='rgba(255,255,255,.12)';label.style.color='rgba(255,255,255,.5)';label.textContent='⚠️ อายุต่ำกว่า 10 ปี';}
+  }
+  updateCompare();
+}
+
+// ─── COMPARE ──────────────────────────────────────────────────────
+function updateCompare(){
+  const myMs=getInputMs(),stroke=document.getElementById('strokeSel').value,dist=document.getElementById('distance').value;
+  const age=parseInt(document.getElementById('swimmerAge').value)||0,myGroupIdx=ageToGroupIdx(age);
+  const std=getStandard(stroke,dist,currentGender),box=document.getElementById('stdCompare'),rows=document.getElementById('gradeRows');
+  if(!myMs||!std){box.classList.remove('show');return;}
+  box.classList.add('show');
+  const validStd=std.filter(v=>v!==null),maxStd=Math.max(...validStd);
+  let headerHtml='';
+  if(myGroupIdx!==null){
+    const myStd=std[myGroupIdx],passed=myStd!=null&&myMs<=myStd;
+    headerHtml=`<div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid ${GRADE_COLORS[myGroupIdx]};display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+      <span>🎯</span><span style="font-size:.82rem;color:${GRADE_COLORS[myGroupIdx]};font-weight:700;">กลุ่มของคุณ: ${GRADE_NAMES[myGroupIdx]} (${GRADE_AGES[myGroupIdx]})</span>
+      ${myStd!=null?(passed?`<span style="margin-left:auto;background:var(--green);color:#003300;border-radius:7px;padding:2px 9px;font-size:.75rem;font-weight:700;">✓ ผ่าน</span>`:`<span style="margin-left:auto;background:rgba(255,23,68,.2);color:var(--red);border-radius:7px;padding:2px 9px;font-size:.75rem;font-weight:700;">✗ ยังไม่ผ่าน</span>`):''}
+    </div>`;
+  }
+  rows.innerHTML=headerHtml+GRADE_NAMES.map((gn,i)=>{
+    if(std[i]===null)return'';
+    const diff=myMs-std[i],ok=myMs<=std[i],barPct=Math.min(100,(std[i]/maxStd)*100),isMyGroup=i===myGroupIdx;
+    return`<div class="grade-row" style="border-radius:10px;padding:5px 6px;margin-bottom:5px;${isMyGroup?`border:1.5px solid ${GRADE_COLORS[i]};background:rgba(255,255,255,.05);`:''}">
+      <div class="grade-label" style="color:${GRADE_COLORS[i]}">${gn}${isMyGroup?' ←':''}</div>
+      <div style="flex:1"><div class="grade-bar-wrap"><div class="grade-bar" style="width:${barPct}%;background:${GRADE_COLORS[i]};opacity:${isMyGroup?.55:.28};"></div></div></div>
+      <div class="grade-time" style="color:${isMyGroup?GRADE_COLORS[i]:'rgba(255,255,255,.6)'}">${fmtMs(std[i])}</div>
+      <div class="grade-diff" style="color:${ok?'var(--green)':'var(--red)'}">${fmtDiff(diff)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── SAVE ─────────────────────────────────────────────────────────
+function isPB(rec){return records.filter(r=>r.id!==rec.id&&r.name===rec.name&&r.stroke===rec.stroke&&r.dist===rec.dist&&r.gender===rec.gender).every(r=>r.timeMs>=rec.timeMs);}
+
+async function saveRecord(){
+  const name=document.getElementById('swimmerName').value.trim();
+  const age=parseInt(document.getElementById('swimmerAge').value)||0;
+  const stroke=document.getElementById('strokeSel').value,dist=document.getElementById('distance').value;
+  const date=document.getElementById('raceDate').value,race=document.getElementById('raceName').value.trim();
+  const myMs=getInputMs();
+  if(!name){showToast('⚠️ กรอกชื่อนักว่ายน้ำด้วย!');return;}
+  if(myMs===0){showToast('⚠️ ใส่เวลาก่อนนะ!');return;}
+  const std=getStandard(stroke,dist,currentGender);
+  const grpIdx=ageToGroupIdx(age),overallGrade=getGrade(myMs,std);
+  const myGroupPass=(grpIdx!==null&&std&&std[grpIdx]!==null)?myMs<=std[grpIdx]:null;
+  const rec={id:Date.now(),name,age,gender:currentGender,stroke,dist,date,race,timeMs:myMs,timeStr:fmtMs(myMs),grade:overallGrade,ageGroupIdx:grpIdx,ageGroupPass:myGroupPass};
+  records.unshift(rec);
+  await saveToStorage();
+  const pb=isPB(rec);
+  let msg='✅ บันทึกแล้ว!';
+  if(myGroupPass===true&&grpIdx!==null)msg=`🏅 ผ่านเกณฑ์ ${GRADE_NAMES[grpIdx]}!`;
+  if(pb)msg='🏆 สถิติส่วนตัวใหม่!';
+  showToast(msg);
+  document.getElementById('swimmerName').value='';document.getElementById('raceName').value='';
+  document.getElementById('swimmerAge').value='';document.getElementById('ageGroupPill').style.display='none';
+  document.getElementById('tMin').value=0;document.getElementById('tSec').value=0;document.getElementById('tMs').value=0;
+  document.getElementById('stdCompare').classList.remove('show');swReset();
+  refreshExportCode();
+}
+
+// ─── RECORDS ──────────────────────────────────────────────────────
+function setFilter(btn){
+  btn.closest('.filter-row').querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');currentFilter=btn.dataset.f;renderRecords();
+}
+function renderRecords(){
+  const q=(document.getElementById('searchInput').value||'').toLowerCase();
+  let list=records.filter(r=>{
+    const mF=currentFilter==='all'||r.stroke===currentFilter;
+    const mQ=!q||r.name.toLowerCase().includes(q)||(r.race||'').toLowerCase().includes(q);
+    return mF&&mQ;
+  }).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const el=document.getElementById('recordsList');
+  if(!list.length){el.innerHTML=`<div class="no-data"><span class="icon">🏊</span>ยังไม่มีผลที่ตรงกัน</div>`;return;}
+  el.innerHTML=list.map((r,i)=>{
+    const pb=isPB(r),grpIdx=r.ageGroupIdx!=null?r.ageGroupIdx:ageToGroupIdx(r.age);
+    const grpColor=grpIdx!=null?GRADE_COLORS[grpIdx]:'rgba(255,255,255,.3)';
+    const grpName=grpIdx!=null?GRADE_NAMES[grpIdx]:'?';
+    const rc=i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-x';
+    return`<div class="rec-card" onclick="showDetail('${r.id}')">
+      <div class="rec-rank ${rc}">${i+1}</div>
+      <div class="rec-info">
+        <div class="rec-name">${r.gender==='M'?'♂':'♀'} ${r.name}${pb?'<span class="pb-badge">PB</span>':''}</div>
+        <div class="rec-meta">
+          <span>${STROKE_EMO[r.stroke]||'🏊'} ${STROKE_LABEL[r.stroke]}</span>
+          <span>📏 ${r.dist}ม.</span>
+          ${r.age?`<span>👤 ${r.age}ปี</span>`:''}
+          ${grpIdx!=null?`<span style="color:${grpColor}">${grpName}</span>`:''}
+          <span>📅 ${fmtDate(r.date)}</span>
+          ${r.race?`<span>🏟️ ${r.race}</span>`:''}
+        </div>
+      </div>
+      <div class="rec-right">
+        <div class="rec-time">${r.timeStr}</div>
+        ${r.ageGroupPass===true?`<div class="rec-grade" style="color:var(--green)">✓ ผ่าน ${grpName}</div>`:r.ageGroupPass===false?`<div class="rec-grade" style="color:var(--red)">✗ ไม่ผ่าน ${grpName}</div>`:''}
+      </div>
+      <button class="rec-del" onclick="delRec(event,'${r.id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+async function delRec(e,id){
+  e.stopPropagation();
+  records=records.filter(r=>String(r.id)!==String(id));
+  await saveToStorage();renderRecords();showToast('🗑️ ลบแล้ว');
+  refreshExportCode();
+}
+
+// ─── DETAIL MODAL ─────────────────────────────────────────────────
+function showDetail(id){
+  const r=records.find(r=>String(r.id)===String(id));if(!r)return;
+  document.getElementById('mIcon').textContent=STROKE_EMO[r.stroke]||'🏊';
+  document.getElementById('mName').textContent=(r.gender==='M'?'♂ ':'♀ ')+r.name;
+  document.getElementById('mTime').textContent=r.timeStr;
+  const grpIdx=r.ageGroupIdx!=null?r.ageGroupIdx:ageToGroupIdx(r.age);
+  document.getElementById('mTags').innerHTML=[
+    `<span class="tag">📏 ${r.dist}ม.</span>`,
+    `<span class="tag">${STROKE_EMO[r.stroke]} ${STROKE_LABEL[r.stroke]}</span>`,
+    r.age?`<span class="tag">👤 ${r.age}ปี</span>`:'',
+    grpIdx!=null?`<span class="tag" style="border:1px solid ${GRADE_COLORS[grpIdx]};color:${GRADE_COLORS[grpIdx]}">🏅 ${GRADE_NAMES[grpIdx]}</span>`:'',
+    `<span class="tag">📅 ${fmtDate(r.date)}</span>`,
+    r.race?`<span class="tag">🏟️ ${r.race}</span>`:'',
+    isPB(r)?`<span class="tag" style="background:rgba(255,214,0,.2);color:var(--gold)">🏆 PB</span>`:'',
+  ].filter(Boolean).join('');
+  const std=getStandard(r.stroke,r.dist,r.gender);
+  let gradeHtml='';
+  if(std){
+    const maxStd=Math.max(...std.filter(v=>v!==null));
+    if(grpIdx!==null&&std[grpIdx]!=null){
+      const passed=r.timeMs<=std[grpIdx],diff=r.timeMs-std[grpIdx];
+      gradeHtml+=`<div style="padding:9px 12px;border-radius:10px;background:${passed?'rgba(0,230,118,.08)':'rgba(255,23,68,.08)'};border:1.5px solid ${passed?'var(--green)':'var(--red)'};margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+        <span>${passed?'✅':'❌'}</span>
+        <div><div style="font-weight:700;font-size:.88rem;color:${passed?'var(--green)':'var(--red)'};">${passed?`ผ่านเกณฑ์ ${GRADE_NAMES[grpIdx]}`:`ไม่ผ่านเกณฑ์ ${GRADE_NAMES[grpIdx]}`}</div>
+        <div style="font-size:.78rem;color:rgba(255,255,255,.5);">ห่างเกณฑ์ ${fmtDiff(diff)}</div></div>
+      </div>`;
+    }
+    gradeHtml+=GRADE_NAMES.map((gn,i)=>{
+      if(std[i]===null)return'';
+      const diff=r.timeMs-std[i],ok=r.timeMs<=std[i],isMyGroup=i===grpIdx;
+      return`<div class="grade-row" style="border-radius:9px;padding:4px 6px;${isMyGroup?`background:rgba(255,255,255,.05);border:1px solid ${GRADE_COLORS[i]};margin-bottom:6px;`:'margin-bottom:4px;'}">
+        <div class="grade-label" style="color:${GRADE_COLORS[i]}">${gn}${isMyGroup?' ←':''}</div>
+        <div style="flex:1"><div class="grade-bar-wrap"><div class="grade-bar" style="width:${Math.min(100,(std[i]/maxStd)*100)}%;background:${GRADE_COLORS[i]};opacity:${isMyGroup?.5:.3};"></div></div></div>
+        <div class="grade-time" style="color:${isMyGroup?GRADE_COLORS[i]:'rgba(255,255,255,.55)'}">${fmtMs(std[i])}</div>
+        <div class="grade-diff" style="color:${ok?'var(--green)':'var(--red)'}">${fmtDiff(diff)}</div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('mGradeSection').innerHTML=gradeHtml;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeMOuter(e){if(e.target===document.getElementById('modalOverlay'))closeModal();}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+
+// ─── BEST ─────────────────────────────────────────────────────────
+function renderBest(){
+  const grid=document.getElementById('statsGrid'),bestList=document.getElementById('bestList');
+  if(!records.length){grid.innerHTML='';bestList.innerHTML=`<div class="no-data"><span class="icon">🏆</span>ยังไม่มีข้อมูล</div>`;return;}
+  grid.innerHTML=`
+    <div class="stat-box"><div class="sv">${records.length}</div><div class="sl">ผลรวมทั้งหมด</div></div>
+    <div class="stat-box"><div class="sv">${[...new Set(records.map(r=>r.name))].length}</div><div class="sl">นักว่ายน้ำ</div></div>
+    <div class="stat-box"><div class="sv">${records.filter(r=>r.ageGroupPass===true).length}</div><div class="sl">ผ่านเกณฑ์กลุ่มตัวเอง</div></div>
+    <div class="stat-box"><div class="sv">${records.filter(r=>r.grade===0).length}</div><div class="sl">ระดับ Open</div></div>`;
+  const groups={};
+  records.forEach(r=>{const k=`${r.stroke}|${r.dist}|${r.gender}`;if(!groups[k])groups[k]=[];groups[k].push(r);});
+  bestList.innerHTML=Object.entries(groups).map(([k,recs])=>{
+    const[stroke,dist,gender]=k.split('|'),sorted=[...recs].sort((a,b)=>a.timeMs-b.timeMs);
+    return`<div class="glass" style="margin-bottom:12px;">
+      <div class="glass-title">${STROKE_EMO[stroke]||'🏊'} ${STROKE_LABEL[stroke]} ${dist}ม. ${gender==='M'?'♂':'♀'}</div>
+      ${sorted.slice(0,5).map((r,i)=>{
+        const grpIdx=r.ageGroupIdx!=null?r.ageGroupIdx:ageToGroupIdx(r.age),grpColor=grpIdx!=null?GRADE_COLORS[grpIdx]:'rgba(255,255,255,.3)';
+        return`<div class="rec-card" onclick="showDetail('${r.id}')" style="margin-bottom:7px;">
+          <div class="rec-rank ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-x'}">${i+1}</div>
+          <div class="rec-info">
+            <div class="rec-name">${r.name}${isPB(r)?'<span class="pb-badge">PB</span>':''}</div>
+            <div class="rec-meta"><span>📅 ${fmtDate(r.date)}</span>${r.age?`<span>👤 ${r.age}ปี</span>`:''}${grpIdx!=null?`<span style="color:${grpColor}">${GRADE_NAMES[grpIdx]}</span>`:''}${r.race?`<span>${r.race}</span>`:''}</div>
+          </div>
+          <div class="rec-right"><div class="rec-time">${r.timeStr}</div>${r.ageGroupPass===true?`<div class="rec-grade" style="color:var(--green);font-size:.72rem;">✓ ผ่าน</div>`:r.ageGroupPass===false?`<div class="rec-grade" style="color:var(--red);font-size:.72rem;">✗ ไม่ผ่าน</div>`:''}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('')||`<div class="no-data"><span class="icon">🏆</span>ยังไม่มีข้อมูล</div>`;
+}
+
+// ─── SHARE / EXPORT ───────────────────────────────────────────────
+function buildExportCode(){
+  if(!records.length)return'';
+  return btoa(unescape(encodeURIComponent(JSON.stringify(records))));
+}
+function refreshExportCode(){
+  const code=buildExportCode();
+  const el=document.getElementById('exportCode');
+  if(!code){el.textContent='(ยังไม่มีข้อมูล — บันทึกผลก่อนนะ)';return;}
+  el.textContent=code.slice(0,120)+'...';
+  el.dataset.full=code;
+}
+async function copyCode(){
+  const code=buildExportCode();
+  if(!code){showToast('⚠️ ยังไม่มีข้อมูล');return;}
+  try{await navigator.clipboard.writeText(code);showToast('📋 คัดลอกแล้ว!');}
+  catch(e){showToast('⚠️ คัดลอกไม่ได้ — ลองแตะที่กล่องโค้ด');}
+}
+async function shareCode(){
+  const code=buildExportCode();
+  if(!code){showToast('⚠️ ยังไม่มีข้อมูล');return;}
+  const url=window.location.href.split('#')[0]+'#data='+encodeURIComponent(code);
+  try{
+    if(navigator.share){await navigator.share({title:'ผลว่ายน้ำ',url});showToast('🔗 แชร์แล้ว!');}
+    else{await navigator.clipboard.writeText(url);showToast('🔗 คัดลอกลิงก์แล้ว!');}
+  }catch(e){showToast('⚠️ แชร์ไม่ได้');}
+}
+function exportJSON(){
+  if(!records.length){showToast('⚠️ ยังไม่มีข้อมูล');return;}
+  const blob=new Blob([JSON.stringify(records,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`swim_records_${new Date().toISOString().split('T')[0]}.json`;a.click();
+  showToast('💾 ดาวน์โหลดแล้ว!');
+}
+
+// ─── IMPORT ───────────────────────────────────────────────────────
+function previewImport(){
+  const raw=document.getElementById('importText').value.trim();
+  const preview=document.getElementById('importPreview');
+  if(!raw){preview.style.display='none';return;}
+  try{
+    let parsed;
+    // Try base64 decode first, then direct JSON
+    try{parsed=JSON.parse(decodeURIComponent(escape(atob(raw))));}
+    catch(e2){parsed=JSON.parse(raw);}
+    if(!Array.isArray(parsed)||parsed.length===0){preview.innerHTML=`<div style="color:var(--red);font-size:.82rem;">❌ ข้อมูลไม่ถูกต้อง</div>`;preview.style.display='block';return;}
+    const names=[...new Set(parsed.map(r=>r.name))];
+    preview.innerHTML=`<div style="padding:10px 12px;background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.25);border-radius:10px;font-size:.82rem;">
+      ✅ พบ <b style="color:var(--green)">${parsed.length}</b> รายการ — นักว่ายน้ำ: <b style="color:var(--splash)">${names.join(', ')}</b>
+    </div>`;
+    preview.style.display='block';
+  }catch(e){preview.innerHTML=`<div style="color:var(--red);font-size:.82rem;">❌ ข้อมูลไม่ถูกต้อง — ตรวจสอบโค้ดอีกครั้ง</div>`;preview.style.display='block';}
+}
+async function doImport(){
+  const raw=document.getElementById('importText').value.trim();
+  if(!raw){showToast('⚠️ วางโค้ดก่อน');return;}
+  let parsed;
+  try{
+    try{parsed=JSON.parse(decodeURIComponent(escape(atob(raw))));}
+    catch(e2){parsed=JSON.parse(raw);}
+  }catch(e){showToast('❌ โค้ดไม่ถูกต้อง');return;}
+  if(!Array.isArray(parsed)||parsed.length===0){showToast('❌ ไม่มีข้อมูล');return;}
+  // Merge (avoid duplicates by id)
+  const existingIds=new Set(records.map(r=>r.id));
+  let added=0;
+  parsed.forEach(r=>{if(!existingIds.has(r.id)){records.unshift(r);added++;}});
+  await saveToStorage();
+  showToast(`✅ นำเข้า ${added} รายการ (ข้ามซ้ำ ${parsed.length-added})`);
+  document.getElementById('importText').value='';
+  document.getElementById('importPreview').style.display='none';
+  refreshExportCode();renderRecords();
+  // switch to records
+  setTimeout(()=>switchTab('records'),600);
+}
+async function clearAll(){
+  if(!confirm('ลบข้อมูลทั้งหมดจริงๆ?'))return;
+  records=[];await saveToStorage();renderRecords();refreshExportCode();showToast('🗑️ ลบทั้งหมดแล้ว');
+}
+
+// ─── STD TABLE ────────────────────────────────────────────────────
+function setStdGender(btn){
+  document.getElementById('stdGenderFilter').querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');stdGenderFilter=btn.dataset.g;renderStdTable();
+}
+function renderStdTable(){
+  const g=stdGenderFilter;
+  const events=[['FR_50','FR 50'],['FR_100','FR 100'],['FR_200','FR 200'],['FR_400','FR 400'],['FR_800','FR 800'],['FR_1500','FR 1500'],['BA_50','BA 50'],['BA_100','BA 100'],['BA_200','BA 200'],['BR_50','BR 50'],['BR_100','BR 100'],['BR_200','BR 200'],['FLY_50','FLY 50'],['FLY_100','FLY 100'],['FLY_200','FLY 200'],['IM_200','IM 200'],['IM_400','IM 400']];
+  document.getElementById('stdTableBody').innerHTML=events.map(([k,label])=>{
+    const std=STD[k+'_'+g];if(!std)return'';
+    return`<tr><td class="event-col">${label}</td>${std.map((v,i)=>v!=null?`<td class="${['grade-open','grade-g1','grade-g2','grade-g3','grade-g4'][i]}">${fmtMs(v)}</td>`:`<td style="color:rgba(255,255,255,.2)">—</td>`).join('')}</tr>`;
+  }).join('');
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+</script>
+
+</body>
+</html>
